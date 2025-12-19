@@ -1,31 +1,12 @@
 import "dotenv/config";
 import express from "express";
-import { prismaClient } from "@repo/db/client";
+
+import userRouter from "./routes/user.route";
 
 const app = express();
 app.use(express.json());
 
-app.post("/website", async (req, res) => {
-	const { url } = req.body;
-
-	if (!url && url.length === 0) {
-		res.status(411).json({ error: "URL is required" });
-		return;
-	}
-
-	const website = await prismaClient.website.create({
-		data: { url },
-	});
-
-	if (!website) {
-		res.status(500).json({ error: "Failed to create website" });
-		return;
-	}
-
-	res.status(201).json({ id: website.id });
-});
-
-app.get("/status/:websiteId", (req, res) => {});
+app.use("/user", userRouter); // Assuming userRouter is defined elsewhere
 
 const PORT = process.env.SERVER_PORT || 3001;
 app.listen(PORT, () => {
