@@ -3,8 +3,8 @@ import { createWebsite, getWebsite } from "../controllers/website.controller";
 
 const websiteRouter = Router();
 
-websiteRouter.post("/Website", createWebsite);
+websiteRouter.post("/website", createWebsite);
 
-websiteRouter.post("/Website/:websiteId", getWebsite);
+websiteRouter.post("/:websiteId", getWebsite);
 
 export default websiteRouter;

@@ -12,10 +12,11 @@ export const signup = async (req: Request, res: Response) => {
 		// Store user in the database
 		// sign a JWT token to the userId
 		// return success response with token
+
 		if (
-			!username &&
-			!password &&
-			username.trim() === "" &&
+			!username ||
+			!password ||
+			username.trim() === "" ||
 			password.trim() === ""
 		) {
 			res.status(400).json({
@@ -27,6 +28,8 @@ export const signup = async (req: Request, res: Response) => {
 		const userExists = await prismaClient.user.findUnique({
 			where: { username },
 		});
+
+		console.log(username, password);
 
 		if (userExists) {
 			res.status(409).json({
@@ -54,10 +57,15 @@ export const signup = async (req: Request, res: Response) => {
 			return;
 		}
 
+		if (!process.env.JWT_PASSWORD) {
+			throw new Error("JWT secret not configured");
+		}
+
 		const token = jwt.sign(
 			{ userId: newUser.id },
 			process.env.JWT_PASSWORD as string
 		);
+
 		res.status(201).json({
 			message: "User created successfully",
 			token,
@@ -65,6 +73,7 @@ export const signup = async (req: Request, res: Response) => {
 	} catch (error) {
 		res.status(500).json({
 			message: "Internal server error",
+			error: error instanceof Error ? error.message : undefined,
 		});
 	}
 };
@@ -107,6 +116,10 @@ export const signin = async (req: Request, res: Response) => {
 			return;
 		}
 
+		if (!process.env.JWT_PASSWORD) {
+			throw new Error("JWT secret not configured");
+		}
+
 		const token = jwt.sign(
 			{ userId: user.id },
 			process.env.JWT_PASSWORD as string
@@ -116,5 +129,10 @@ export const signin = async (req: Request, res: Response) => {
 			message: "Signin successful",
 			token,
 		});
-	} catch (error) {}
+	} catch (error) {
+		res.status(500).json({
+			message: "Internal server error",
+			error: error instanceof Error ? error.message : undefined,
+		});
+	}
 };
