@@ -1,6 +1,6 @@
 import { prismaClient } from "@repo/db/client";
 import type { Request, Response } from "express";
-import jwt from "jsonwebtoken";
+import { generateToken } from "../utils/jwtToken";
 
 export const signup = async (req: Request, res: Response) => {
 	const { username, password } = req.body;
@@ -23,7 +23,48 @@ export const signup = async (req: Request, res: Response) => {
 		});
 		return;
 	}
-	throw new Error("dsdsds");
+
+	const userExists = await prismaClient.user.findUnique({
+		where: { username },
+	});
+
+	console.log(username, password);
+
+	if (userExists) {
+		res.status(409).json({
+			message: "User already exists",
+		});
+		return;
+	}
+
+	const hashedPassword = await Bun.password.hash(password, {
+		algorithm: "bcrypt",
+	});
+
+	const newUser = await prismaClient.user.create({
+		data: {
+			username,
+			password: hashedPassword,
+		},
+	});
+
+	if (!newUser) {
+		res.status(500).json({
+			message: "Error creating user",
+		});
+		return;
+	}
+
+	if (!process.env.JWT_PASSWORD) {
+		throw new Error("JWT secret not configured");
+	}
+
+	const token = generateToken({ userId: newUser.id });
+
+	res.status(201).json({
+		message: "User created successfully",
+		token,
+	});
 };
 
 export const signin = async (req: Request, res: Response) => {
@@ -64,10 +105,7 @@ export const signin = async (req: Request, res: Response) => {
 		throw new Error("JWT secret not configured");
 	}
 
-	const token = jwt.sign(
-		{ userId: user.id },
-		process.env.JWT_PASSWORD as string
-	);
+	const token = generateToken({ userId: user.id });
 
 	res.status(200).json({
 		message: "Signin successful",
