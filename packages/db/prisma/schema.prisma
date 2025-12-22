@@ -26,7 +26,6 @@ model User {
 model Website {
   id          String    @id @default(uuid())
   url         String   
-  timeadded   DateTime  @default(now())
   user_id     String 
   created_at  DateTime  @default(now())
 
