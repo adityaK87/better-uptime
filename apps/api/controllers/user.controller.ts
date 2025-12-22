@@ -55,13 +55,10 @@ export const signup = async (req: Request, res: Response) => {
 		return;
 	}
 
-	if (!process.env.JWT_PASSWORD) {
-		throw new Error("JWT secret not configured");
-	}
-
 	const token = generateToken({ userId: newUser.id });
 
 	res.status(201).json({
+		id: newUser.id,
 		message: "User created successfully",
 		token,
 	});
@@ -108,6 +105,7 @@ export const signin = async (req: Request, res: Response) => {
 	const token = generateToken({ userId: user.id });
 
 	res.status(200).json({
+		id: user.id,
 		message: "Signin successful",
 		token,
 	});

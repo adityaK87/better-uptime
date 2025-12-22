@@ -17,7 +17,7 @@ export const createWebsite = async (req: Request, res: Response) => {
 	});
 
 	if (!website) {
-		res.status(500).json({ message: "Error creating website" });
+		res.status(404).json({ message: "Error creating website" });
 		return;
 	}
 
@@ -39,6 +39,16 @@ export const getWebsite = async (req: Request, res: Response) => {
 
 	const website = await prismaClient.website.findUnique({
 		where: { id: websiteId, user_id: req.userId },
+		include: {
+			ticks: {
+				orderBy: [
+					{
+						response_time_ms: "desc",
+					},
+				],
+				take: 1,
+			},
+		},
 	});
 
 	if (!website) {
