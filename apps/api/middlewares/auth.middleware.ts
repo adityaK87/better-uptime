@@ -15,9 +15,9 @@ export const authMiddleware = (
 	next: NextFunction
 ) => {
 	try {
-		const authHeader = req.headers.token;
+		const authHeader = req.headers.token as string;
 
-		if (!authHeader || authHeader) {
+		if (!authHeader) {
 			res.status(401).json({ message: "No token provided" });
 			return;
 		}

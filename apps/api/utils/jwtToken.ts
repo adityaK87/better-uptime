@@ -8,5 +8,5 @@ export const generateToken = ({ userId }: TokenPayload): string => {
 		throw new Error("JWT secret not configured");
 	}
 
-	return jwt.sign({ userId }, process.env.JWT_PASSWORD as string);
+	return jwt.sign({ userId }, process.env.JWT_PASSWORD!);
 };
