@@ -36,3 +36,74 @@ describe("Website tests", () => {
 		expect(response.data.id).not.toBeNull();
 	});
 });
+
+describe("Can't fetch Websites ", () => {
+	let token1: string, userId1: string;
+	let token2: string, userId2: string;
+
+	beforeAll(async () => {
+		const user1 = await createUser();
+		const user2 = await createUser();
+		token1 = user1.token;
+		userId1 = user1.id;
+
+		token2 = user2.token;
+		userId2 = user2.id;
+	});
+
+	it("is able to fetch website that the user created ", async () => {
+		const createWebsiteRes = await axios.post(
+			`${BACKEND_BASE_URL}/website`,
+			{
+				url: "google.com",
+			},
+			{
+				headers: {
+					token: `Bearer ${token1}`,
+				},
+			}
+		);
+
+		const websiteId = createWebsiteRes.data.id;
+
+		const getWebsiteRes = await axios.get(
+			`${BACKEND_BASE_URL}/website/${websiteId}`,
+			{
+				headers: {
+					token: `Bearer ${token1}`,
+				},
+			}
+		);
+		expect(getWebsiteRes.status).toBe(200);
+	});
+
+	it("is not able to fetch website if token is different", async () => {
+		const createWebsiteRes = await axios.post(
+			`${BACKEND_BASE_URL}/website`,
+			{
+				url: "google.com",
+			},
+			{
+				headers: {
+					token: `Bearer ${token1}`,
+				},
+			}
+		);
+		const websiteId = createWebsiteRes.data.id;
+
+		try {
+			const getWebsite = await axios.get(
+				`${BACKEND_BASE_URL}/website/${websiteId}`,
+				{
+					headers: {
+						token: `Bearer ${token2}`,
+					},
+				}
+			);
+
+			// If request succeeds, test should fail
+			expect(false, "Request should not succeed with wrong token");
+			expect(getWebsite.status).toBe(404);
+		} catch (error: any) {}
+	});
+});
