@@ -5,6 +5,6 @@ import { createWebsite, getWebsite } from "../controllers/website.controller";
 const websiteRouter = Router();
 
 websiteRouter.post("/", asyncHandler(createWebsite));
-websiteRouter.post("/:websiteId", asyncHandler(getWebsite));
+websiteRouter.get("/:websiteId", asyncHandler(getWebsite));
 
 export default websiteRouter;
