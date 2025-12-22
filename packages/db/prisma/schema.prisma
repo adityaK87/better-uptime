@@ -28,6 +28,7 @@ model Website {
   url         String   
   timeadded   DateTime  @default(now())
   user_id     String 
+  created_at  DateTime  @default(now())
 
   ticks      WebsiteTick[]
   user       User      @relation(fields: [user_id], references: [id])
@@ -47,6 +48,8 @@ model WebsiteTick {
   status                WebsiteStatus
   website_id            String
   region_id             String
+  created_at            DateTime
+
 
   website               Website   @relation(fields: [website_id], references: [id])
   region                Region    @relation(fields: [region_id], references: [id])
