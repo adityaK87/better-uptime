@@ -74,6 +74,8 @@ describe("Can't fetch Websites ", () => {
 				},
 			}
 		);
+		expect(websiteId).toBe(getWebsiteRes.data.id);
+		expect(userId1).toBe(getWebsiteRes.data.userId);
 		expect(getWebsiteRes.status).toBe(200);
 	});
 
@@ -105,5 +107,53 @@ describe("Can't fetch Websites ", () => {
 			expect(false, "Request should not succeed with wrong token");
 			expect(getWebsite.status).toBe(404);
 		} catch (error: any) {}
+	});
+});
+
+//Todo: create a test cases for the get websites for a specific user
+describe("Fetch user's website", () => {
+	let userId: string, token: string;
+
+	beforeAll(async () => {
+		const user = await createUser();
+		userId = user.id;
+		token = user.token;
+	});
+
+	it("should fetch user's  website", async () => {
+		// create websites and fetch websites for the user
+		await axios.post(
+			`${BACKEND_BASE_URL}/website`,
+			{
+				url: "http://www.google.com",
+			},
+			{
+				headers: {
+					token: `Bearer ${token}`,
+				},
+			}
+		);
+		await axios.post(
+			`${BACKEND_BASE_URL}/website`,
+			{
+				url: "http://www.facebook.com",
+			},
+			{
+				headers: {
+					token: `Bearer ${token}`,
+				},
+			}
+		);
+
+		const websites = await axios.get(`${BACKEND_BASE_URL}/website`, {
+			headers: {
+				token: `Bearer ${token}`,
+			},
+		});
+
+		expect(
+			websites.data.websites.length == 2,
+			"Test Passed: The website length for the user is 2..."
+		);
 	});
 });
