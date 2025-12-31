@@ -46,7 +46,7 @@ export const getWebsite = async (req: Request, res: Response) => {
 						response_time_ms: "desc",
 					},
 				],
-				take: 1,
+				take: 10,
 			},
 		},
 	});
@@ -56,5 +56,27 @@ export const getWebsite = async (req: Request, res: Response) => {
 		return;
 	}
 
-	res.status(200).json({ website });
+	res.status(200).json({
+		id: website.id,
+		userId: website.user_id,
+		url: website.url,
+	});
+};
+
+export const getUserWebsites = async (req: Request, res: Response) => {
+	const websites = await prismaClient.website.findMany({
+		where: {
+			user_id: req.userId,
+		},
+	});
+
+	if (websites.length == 0) {
+		res.status(200).json({
+			message: "You have no website yet, Add one!!",
+		});
+	}
+
+	res.status(200).json({
+		websites,
+	});
 };
